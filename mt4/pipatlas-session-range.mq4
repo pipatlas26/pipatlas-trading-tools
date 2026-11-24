@@ -4,7 +4,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas - MIT"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property description "Draws session range boxes (Asia, London, New York). Educational example - test on demo."
 #property indicator_chart_window
 #property indicator_buffers 0
@@ -21,9 +21,10 @@ extern color LondonClr  = clrTeal;
 extern color NYClr      = clrGoldenrod;
 
 string Pref="PA-SR-";
+datetime gLastBar=0;   // v1.01: reset in OnInit so a timeframe or input change redraws the boxes
 
-int OnInit(){ return(INIT_SUCCEEDED); }
-void OnDeinit(const int reason){ for(int i=ObjectsTotal()-1;i>=0;i--){ string n=ObjectName(i); if(StringFind(n,Pref)==0) ObjectDelete(n);} }
+int OnInit(){ gLastBar=0; return(INIT_SUCCEEDED); }
+void OnDeinit(const int reason){ Comment(""); for(int i=ObjectsTotal()-1;i>=0;i--){ string n=ObjectName(i); if(StringFind(n,Pref)==0) ObjectDelete(n);} }
 
 void DrawSession(string tag,datetime t1,datetime t2,double hi,double lo,color clr)
 {
@@ -55,11 +56,12 @@ bool RangeFor(datetime day,int h1,int h2,datetime &t1,datetime &t2,double &hi,do
 
 int start()
 {
-   static datetime lastDay=0;
+   if(Period()>PERIOD_H4){ Comment("PipAtlas Session Range: use H4 or lower"); return(0); }
+   if(Bars<10) return(0);
    datetime now=Time[0];
+   if(now==gLastBar) return(0);          // redraw once per new bar, so today's boxes keep growing
+   gLastBar=now;
    datetime dayNow=now-(now%86400);
-   if(dayNow==lastDay) return(0);
-   lastDay=dayNow;
 
    for(int i=ObjectsTotal()-1;i>=0;i--){ string n=ObjectName(i); if(StringFind(n,Pref)==0) ObjectDelete(n); }
    for(int d=DaysBack; d>=0; d--)

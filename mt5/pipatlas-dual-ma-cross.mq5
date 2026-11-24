@@ -6,8 +6,8 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
-#property license   "MIT"
+#property version   "1.01"
+// License: MIT (MQL5 has no #property license - kept as a comment so the file compiles)
 #property indicator_chart_window
 #property indicator_buffers 2
 #property indicator_plots   2

@@ -11,8 +11,8 @@ i_log   = input.string("2.0, -1.0, 3.5, -0.5, 1.5, -2.0, 4.0, 1.0", "Trade resul
 i_up    = input.color(color.teal, "Equity line")
 i_dn    = input.color(color.red, "Drawdown shading")
 
-var float eq[] = array.new_float()
-var float peak[] = array.new_float()
+var eq = array.new_float()
+var peak = array.new_float()
 if barstate.isfirst
     float e = i_start
     float pk = i_start
@@ -30,7 +30,7 @@ var line eqLine = na
 var line ddLine = na
 if barstate.islast and array.size(eq) > 1
     int n = array.size(eq)
-    float step = math.max(1, math.round(n / 30.0))
+    int step = int(math.max(1, math.round(n / 30.0)))
     // equity polyline across the last n spaced bars
     for i = 1 to n - 1
         int xb = bar_index - (n - i) * step

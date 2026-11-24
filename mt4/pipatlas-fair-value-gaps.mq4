@@ -6,7 +6,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property strict
 #property indicator_chart_window
 #property indicator_plots   0
@@ -65,8 +65,11 @@ void DrawBox(const string name, const datetime t1, const datetime t2,
    }
 }
 
+datetime gLastBar = 0;   // v1.01: reset in OnInit so a timeframe or input change redraws the boxes
+
 int OnInit()
 {
+   gLastBar = 0;
    return(INIT_SUCCEEDED);
 }
 
@@ -86,14 +89,15 @@ int OnCalculate(const int rates_total,
                 const long &volume[],
                 const int &spread[])
 {
-   static datetime lastBar = 0;
-   if(Time[0] == lastBar) return(rates_total);
-   lastBar = Time[0];
+   if(Bars < 10) return(0);
+   if(Time[0] == gLastBar && prev_calculated > 0) return(rates_total);
+   gLastBar = Time[0];
 
    DeleteBoxes();
    int drawn = 0;
    int limit = MathMin(InpLookback - 3, Bars - 4);
-   for(int i = limit; i >= 1 && drawn < InpMaxBoxes; i--)
+   // v1.01: newest gaps first, so "Max boxes drawn" keeps the ones nearest to price
+   for(int i = 1; i <= limit && drawn < InpMaxBoxes; i++)
    {
       // candles: i+2 = oldest (c1), i+1 = middle (c2), i = newest (c3)
       double c1h = High[i + 2], c1l = Low[i + 2];

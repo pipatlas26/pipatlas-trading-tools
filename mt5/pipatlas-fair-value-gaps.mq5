@@ -6,7 +6,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property indicator_chart_window
 #property indicator_plots   0
 
@@ -88,14 +88,15 @@ int OnCalculate(const int rates_total,
 {
    static datetime lastBar = 0;
    datetime t0 = iTime(_Symbol, _Period, 0);
-   if(t0 == lastBar) return(rates_total);
+   if(t0 == lastBar && prev_calculated > 0) return(rates_total);
    lastBar = t0;
 
    DeleteBoxes();
    int drawn = 0;
    int bars = Bars(_Symbol, _Period);
    int limit = MathMin(InpLookback - 3, bars - 4);
-   for(int i = limit; i >= 1 && drawn < InpMaxBoxes; i--)
+   // v1.01: newest gaps first, so "Max boxes drawn" keeps the ones nearest to price
+   for(int i = 1; i <= limit && drawn < InpMaxBoxes; i++)
    {
       double c1h = iHigh(_Symbol, _Period, i + 2), c1l = iLow(_Symbol, _Period, i + 2);
       double c3h = iHigh(_Symbol, _Period, i),     c3l = iLow(_Symbol, _Period, i);

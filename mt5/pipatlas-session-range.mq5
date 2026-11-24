@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas - MIT"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property description "Draws session range boxes (Asia, London, New York). Educational example - test on demo."
 #property indicator_chart_window
 #property indicator_plots 0
@@ -68,10 +68,12 @@ int OnCalculate(const int rates_total,const int prev_calculated,
                 const double &low[],const double &close[],const long &tick_volume[],
                 const long &volume[],const int &spread[])
 {
-   static datetime lastDay=0;
-   datetime dayNow=time[rates_total-1]-(time[rates_total-1]%86400);
-   if(dayNow==lastDay && prev_calculated>0) return rates_total;
-   lastDay=dayNow;
+   static datetime lastBar=0;   // v1.01: redraw once per new bar, so today's boxes keep growing
+   if(_Period>PERIOD_H4) return rates_total;
+   datetime now=time[rates_total-1];
+   if(now==lastBar && prev_calculated>0) return rates_total;
+   lastBar=now;
+   datetime dayNow=now-(now%86400);
 
    ObjectsDeleteAll(0,Pref);
    for(int d=InpDaysBack; d>=0; d--)

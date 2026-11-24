@@ -7,7 +7,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property strict
 #property indicator_separate_window
 #property indicator_buffers 2
@@ -44,6 +44,7 @@ input ENUM_TIMEFRAMES InpHtf = PERIOD_H4; // Higher timeframe
 double Kbuf[];
 double Dbuf[];
 string gPrefix = "PASTOCH_";
+int    gHtfMa  = INVALID_HANDLE;   /* v1.01: MQL5 iMA returns a handle; read it with CopyBuffer */
 
 int OnInit()
 {
@@ -55,12 +56,23 @@ int OnInit()
    PlotIndexSetDouble(1, PLOT_EMPTY_VALUE, EMPTY_VALUE);
    PlotIndexSetInteger(0, PLOT_DRAW_BEGIN, InpKPeriod + InpSlowing + InpDPeriod);
    PlotIndexSetInteger(1, PLOT_DRAW_BEGIN, InpKPeriod + InpSlowing + InpDPeriod);
+   IndicatorSetInteger(INDICATOR_LEVELS, 2);
+   IndicatorSetDouble(INDICATOR_LEVELVALUE, 0, InpOversold);
+   IndicatorSetDouble(INDICATOR_LEVELVALUE, 1, InpOverbought);
+   IndicatorSetInteger(INDICATOR_LEVELCOLOR, 0, clrSilver);
+   IndicatorSetInteger(INDICATOR_LEVELCOLOR, 1, clrSilver);
+   if(InpUseHtf)
+   {
+      gHtfMa = iMA(_Symbol, InpHtf, 50, 0, MODE_EMA, PRICE_CLOSE);
+      if(gHtfMa == INVALID_HANDLE) { Print("PipAtlas Stochastic: could not create the higher-timeframe EMA"); return(INIT_FAILED); }
+   }
    return(INIT_SUCCEEDED);
 }
 
 void OnDeinit(const int reason)
 {
    ObjectsDeleteAll(0, gPrefix);
+   if(gHtfMa != INVALID_HANDLE) IndicatorRelease(gHtfMa);
 }
 
 double HighestHigh(const double &hgh[], const int idx, const int period)
@@ -139,8 +151,11 @@ int OnCalculate(const int rates_total,
       if(InpUseHtf)
       {
          double htfClose = iClose(_Symbol, InpHtf, 0);
-         double htfMa    = iMA(_Symbol, InpHtf, 50, 0, MODE_EMA, PRICE_CLOSE, 0);
-         trendOk = (htfClose > htfMa && crossUp) || (htfClose < htfMa && crossDn);
+         double ma[1];
+         if(gHtfMa != INVALID_HANDLE && CopyBuffer(gHtfMa, 0, 0, 1, ma) == 1)
+            trendOk = (htfClose > ma[0] && crossUp) || (htfClose < ma[0] && crossDn);
+         else
+            trendOk = false;   /* no trend data yet: stay quiet rather than guess */
       }
       if(trendOk && crossUp && Kbuf[last] < InpOversold)
          Print("PipAtlas Stochastic: %K crossed above %D from the oversold zone on ", _Symbol, " ", EnumToString(_Period));

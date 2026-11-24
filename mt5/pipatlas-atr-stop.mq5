@@ -7,12 +7,9 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas - https://pipatlas.com"
 #property link      "https://pipatlas.com/tools"
-#property version   "1.00"
+#property version   "1.01"
 #property indicator_chart_window
-#property indicator_plots 1
-#property indicator_type1  DRAW_LINE
-#property indicator_color1 clrGoldenrod
-#property indicator_label1 "ATR stop"
+#property indicator_plots 0   // v1.01: the stops are drawn as chart objects, so no plot buffer is needed
 
 input int    AtrPeriod    = 14;    // ATR period
 input double AtrMultiple  = 2.0;   // Multiplier (2.0 is a convention, not an optimum)
@@ -60,7 +57,7 @@ int OnCalculate(const int rates_total,
    if(bar < 1) return(prev_calculated);
 
    static datetime drawnBar = 0;
-   if(drawnBar == time[bar]) return(rates_total);
+   if(drawnBar == time[bar] && prev_calculated > 0) return(rates_total);
    drawnBar = time[bar];
 
    if(ShowLongs)

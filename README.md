@@ -12,6 +12,7 @@ Open-source indicators, an EA risk template and Pine Script v5 studies from **[P
 | **Balance & Equity** | ✅ | ✅ | ✅ | Plots balance and equity forward from attach time, with drawdown-from-peak and margin-level alerts. |
 | **Risk Guard (EA template)** | ✅ | ✅ | — | Fixed-fractional position sizing (the "1% rule") for *your own* entry logic. Contains **no** entry signals. |
 | **Session Range** | ✅ | ✅ | ✅ | Asia / London / New York high-low boxes. |
+| **Previous Day & Week High/Low** | ✅ | ✅ | ✅ | Lines at the finished previous day's and week's high and low. |
 | **Fair Value Gaps** | ✅ | ✅ | ✅ | Three-candle imbalance boxes, removed once filled (optional). |
 | **ATR Stop** | ✅ | ✅ | ✅ | MT4/MT5: the initial stop width implied by ATR × multiplier. TradingView: chandelier-style ATR trailing levels for longs and shorts. Never places or manages orders. |
 | **RSI Alerts** | ✅ | ✅ | ✅ | Terminal / push alert when RSI closes across your levels, one alert per bar per level. |

@@ -7,7 +7,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.01"
+#property version   "1.02"
 #property strict
 #property indicator_separate_window
 #property indicator_buffers 2
@@ -51,10 +51,11 @@ int OnInit()
    SetIndexBuffer(1, Dbuf);
    IndicatorSetString(INDICATOR_SHORTNAME, "PipAtlas Stochastic(" + IntegerToString(InpKPeriod) + "," + IntegerToString(InpSlowing) + "," + IntegerToString(InpDPeriod) + ")");
    IndicatorSetInteger(INDICATOR_DIGITS, 1);
-   IndicatorSetDouble(INDICATOR_LEVEL1, InpOversold);
-   IndicatorSetDouble(INDICATOR_LEVEL2, InpOverbought);
-   IndicatorSetInteger(INDICATOR_LEVELCOLOR1, clrSilver);
-   IndicatorSetInteger(INDICATOR_LEVELCOLOR2, clrSilver);
+   IndicatorSetInteger(INDICATOR_LEVELS, 2);
+   IndicatorSetDouble(INDICATOR_LEVELVALUE, 0, InpOversold);
+   IndicatorSetDouble(INDICATOR_LEVELVALUE, 1, InpOverbought);
+   IndicatorSetInteger(INDICATOR_LEVELCOLOR, 0, clrSilver);
+   IndicatorSetInteger(INDICATOR_LEVELCOLOR, 1, clrSilver);
    return(INIT_SUCCEEDED);
 }
 

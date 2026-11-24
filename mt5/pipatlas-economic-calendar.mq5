@@ -8,7 +8,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.00"
+#property version   "1.01"
 #property indicator_chart_window
 #property indicator_plots   0
 
@@ -87,7 +87,7 @@ void LoadEvents()
 void ParseBlock(const string block)
 {
    string parts[];
-   int n = StringSplit(block, StringGetCharacter(';', 0), parts);
+   int n = StringSplit(block, ';', parts);
    for(int i = 0; i < n; i++)
    {
       string item = parts[i];
@@ -95,7 +95,7 @@ void ParseBlock(const string block)
       StringTrimRight(item);
       if(StringLen(item) == 0) continue;
       string f[];
-      if(StringSplit(item, StringGetCharacter('|', 0), f) >= 4)
+      if(StringSplit(item, '|', f) >= 4)
          AddEvent(StringToTime(f[0]), f[1], f[2], f[3]);
    }
 }
