@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip Value &amp; Lot Size Calculator — free, no sign-up</title>
+<meta name="description" content="Free pip value and lot size calculator for 28 forex pairs and gold, in 7 account currencies. Live ECB reference rates, no sign-up, no tracking.">
+<link rel="canonical" href="https://pipatlas26.github.io/pipatlas-trading-tools/pip-calculator/">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14212e;--mut:#5b6b7a;--line:#d9e3df;--acc:#047857;--acc2:#0abf8f;--navy:#0d1b2a;--warn:#9a5b00;}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1520;--card:#122030;--ink:#e6edf3;--mut:#9fb0c0;--line:#22364a;--acc:#34d399;--acc2:#0abf8f;--navy:#e6edf3;--warn:#f0b35a;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:clamp(24px,4.5vw,32px);line-height:1.15;margin:0 0 6px;color:var(--navy)}
+.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.card h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px}
+input:focus,select:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .l{font-size:12px;color:var(--mut)}
+.tile .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.big .v{color:var(--acc)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.warn{color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{width:auto;flex:1;min-width:120px}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600}
+code{font-size:.9em}
+footer{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+footer a,.card a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pip Value &amp; Lot Size Calculator</h1>
+  <p class="lead">What one pip is worth on your position, and the lot size that keeps a loss at your stop to the amount you choose. 28 forex pairs and gold, 7 account currencies. Runs in your browser: no sign-up, no tracking.</p>
+
+  <div class="card">
+    <h2>Your trade</h2>
+    <div class="grid">
+      <div><label for="pair">Pair</label><select id="pair"></select></div>
+      <div><label for="acct">Account currency</label>
+        <select id="acct"><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>AUD</option><option>CAD</option><option>CHF</option></select></div>
+      <div><label for="lots">Lots (1.00 = standard lot)</label><input id="lots" type="number" min="0" step="0.01" value="1" inputmode="decimal"></div>
+      <div id="goldWrap" hidden><label for="goldPip">Gold pip size</label>
+        <select id="goldPip"><option value="0.1">$0.10 move = 1 pip</option><option value="0.01">$0.01 move = 1 pip</option></select></div>
+    </div>
+    <div class="res">
+      <div class="tile big"><div class="l">Pip value, this position</div><div class="v" id="pvPos">–</div></div>
+      <div class="tile"><div class="l">Per standard lot</div><div class="v" id="pvLot">–</div></div>
+      <div class="tile"><div class="l">Per 0.01 lot</div><div class="v" id="pvMicro">–</div></div>
+    </div>
+    <p class="note" id="how"></p>
+  </div>
+
+  <div class="card">
+    <h2>Lot size for your risk</h2>
+    <div class="grid">
+      <div><label for="bal">Account balance</label><input id="bal" type="number" min="0" step="1" value="5000" inputmode="decimal"></div>
+      <div><label for="risk">Risk per trade (%)</label><input id="risk" type="number" min="0" step="0.1" value="1" inputmode="decimal"></div>
+      <div><label for="stop">Stop distance (pips)</label><input id="stop" type="number" min="0" step="0.1" value="40" inputmode="decimal"></div>
+    </div>
+    <div class="res">
+      <div class="tile big"><div class="l">Lot size (rounded down)</div><div class="v" id="lotOut">–</div></div>
+      <div class="tile"><div class="l">Money at risk</div><div class="v" id="riskOut">–</div></div>
+      <div class="tile"><div class="l">Units</div><div class="v" id="unitsOut">–</div></div>
+    </div>
+    <p class="note" id="sizeNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>Rates</h2>
+    <p class="note" id="rateStatus" style="margin-top:0">Loading reference rates…</p>
+    <details><summary>Use your own rate</summary>
+      <p class="note">Enter how many units of the <b>account currency</b> one unit of the <b>quote currency</b> is worth. Leave it empty to use the reference rate.</p>
+      <div class="row"><input id="manual" type="number" min="0" step="any" placeholder="e.g. 0.00628 for JPY → USD" inputmode="decimal"><span id="manualLbl" class="note" style="margin:0"></span></div>
+    </details>
+    <details><summary>How it is calculated</summary>
+      <p class="note">Pip value per lot = contract size × pip size, in the quote currency, then converted to your account currency. Forex: 100,000 units per lot; a pip is 0.0001, or 0.01 on yen pairs. Gold: 100 oz per lot; this tool uses a $0.10 move as one pip by default (some brokers use $0.01, switch above).</p>
+      <p class="note">Lot size = (balance × risk %) ÷ (stop in pips × pip value per lot), rounded down to 0.01 lot so the loss at the stop never exceeds your limit.</p>
+    </details>
+  </div>
+
+  <p class="note">Educational estimate. Reference rates are not live trading prices, and contract sizes, pip conventions, spreads and slippage vary by broker: check your broker's contract specification. Not financial advice.</p>
+
+  <footer>A free tool from <a id="credit" href="https://pipatlas.com/pip-calculator?utm_source=github&amp;utm_medium=tool&amp;utm_campaign=pip-calculator">PipAtlas — free forex calculators and guides</a>. Open source (MIT).</footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  var PAIRS=['EUR/USD','GBP/USD','USD/JPY','USD/CHF','AUD/USD','USD/CAD','NZD/USD','EUR/GBP','EUR/JPY','EUR/CHF','EUR/AUD','EUR/CAD','EUR/NZD','GBP/JPY','GBP/CHF','GBP/AUD','GBP/CAD','GBP/NZD','AUD/JPY','AUD/CHF','AUD/CAD','AUD/NZD','NZD/JPY','NZD/CHF','NZD/CAD','CAD/JPY','CAD/CHF','CHF/JPY','XAU/USD'];
+  var $=function(id){return document.getElementById(id);};
+  var rates=null, rateDate='', rateSrc='';
+  var sel=$('pair');
+  PAIRS.forEach(function(p){var o=document.createElement('option');o.textContent=p;sel.appendChild(o);});
+
+  /* restore last choices (per browser only) */
+  try{var saved=JSON.parse(localStorage.getItem('pa-pipcalc')||'{}');['pair','acct','lots','bal','risk','stop','goldPip'].forEach(function(k){if(saved[k]!=null)$(k).value=saved[k];});}catch(e){}
+  function save(){try{var o={};['pair','acct','lots','bal','risk','stop','goldPip'].forEach(function(k){o[k]=$(k).value;});localStorage.setItem('pa-pipcalc',JSON.stringify(o));}catch(e){}}
+
+  function fmt(v,c){
+    if(!isFinite(v))return '–';
+    var d=c==='JPY'?(Math.abs(v)<10?2:0):(Math.abs(v)<0.1?4:2);
+    try{return new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:d,maximumFractionDigits:d}).format(v);}catch(e){return v.toFixed(d)+' '+c;}
+  }
+  function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;}
+
+  /* quote -> account conversion: account units per 1 quote unit */
+  function conv(quote,acct){
+    var m=parseFloat($('manual').value);
+    if(isFinite(m)&&m>0)return {r:m,src:'your rate'};
+    if(quote===acct)return {r:1,src:'same currency'};
+    if(!rates||!rates[quote]||!rates[acct])return {r:NaN,src:'no rate'};
+    return {r:rates[acct]/rates[quote],src:rateSrc};
+  }
+
+  function calc(){
+    var p=sel.value, base=p.slice(0,3), quote=p.slice(4,7), acct=$('acct').value;
+    var gold=base==='XAU';
+    $('goldWrap').hidden=!gold;
+    var contract=gold?100:100000;
+    var pip=gold?parseFloat($('goldPip').value):(quote==='JPY'?0.01:0.0001);
+    var perLotQuote=contract*pip;
+    var c=conv(quote,acct);
+    var perLot=perLotQuote*c.r, lots=num('lots');
+    $('manualLbl').textContent='1 '+quote+' = ? '+acct;
+    $('pvLot').textContent=fmt(perLot,acct);
+    $('pvMicro').textContent=fmt(perLot/100,acct);
+    $('pvPos').textContent=isFinite(lots)?fmt(perLot*lots,acct):'–';
+    $('how').innerHTML='1 pip = '+pip+' on '+p+'. Per lot: '+contract.toLocaleString('en-US')+(gold?' oz':' units')+' × '+pip+' = '+perLotQuote.toLocaleString('en-US')+' '+quote+
+      (quote===acct?'':' → × '+(isFinite(c.r)?c.r.toPrecision(6):'?')+' ('+c.src+') = '+fmt(perLot,acct))+'.';
+
+    var bal=num('bal'), risk=num('risk'), stop=num('stop');
+    var money=bal*risk/100, raw=money/(stop*perLot);
+    if(!(bal>0&&risk>0&&stop>0&&perLot>0)){$('lotOut').textContent='–';$('riskOut').textContent='–';$('unitsOut').textContent='–';$('sizeNote').textContent='Enter balance, risk % and stop to see the lot size.';save();return;}
+    var lot=Math.floor(raw*100+1e-9)/100;
+    if(lot<0.01){$('lotOut').textContent='under 0.01';$('riskOut').textContent='–';$('unitsOut').textContent='–';
+      $('sizeNote').innerHTML='<span class="warn">Exact size '+raw.toFixed(4)+' lots, below the 0.01 minimum: this stop is too wide for this risk. Risk more, or use a tighter stop.</span>';save();return;}
+    $('lotOut').textContent=lot.toFixed(2);
+    $('riskOut').textContent=fmt(lot*stop*perLot,acct);
+    $('unitsOut').textContent=Math.round(lot*contract).toLocaleString('en-US')+(gold?' oz':'');
+    $('sizeNote').innerHTML=lot<0.01?'<span class="warn">Below the 0.01 minimum lot: this stop is too wide for this risk. Widen the risk or tighten the stop.</span>':
+      'Exact size '+raw.toFixed(3)+' lots. Rounded down, the loss at the stop is '+fmt(lot*stop*perLot,acct)+' against your limit of '+fmt(money,acct)+', before spread, commission and slippage.';
+    save();
+  }
+
+  ['pair','acct','lots','goldPip','bal','risk','stop','manual'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+
+  /* reference rates: ECB via Frankfurter (USD base); gold from PipAtlas */
+  var fx=fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY,AUD,CAD,CHF,NZD').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  var au=fetch('https://pipatlas.com/api/rates').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  Promise.all([fx,au]).then(function(res){
+    var f=res[0], a=res[1], r={USD:1}, parts=[];
+    if(f&&f.rates){Object.keys(f.rates).forEach(function(k){r[k]=f.rates[k];});rateDate=f.date;parts.push('ECB reference rates of '+f.date+' (via Frankfurter)');}
+    else if(a&&a.fx){var x=a.fx;r.EUR=1/x.eurusd;r.GBP=1/x.gbpusd;r.JPY=x.usdjpy;r.CHF=x.usdchf;r.AUD=1/x.audusd;r.CAD=x.usdcad;r.NZD=1/x.nzdusd;rateDate=x.date;parts.push('reference rates of '+x.date+' (PipAtlas)');}
+    if(a&&a.metals&&a.metals.xauusd){r.XAU=1/a.metals.xauusd;parts.push('gold '+a.metals.xauusd+' ('+a.metals.date+')');}
+    rates=Object.keys(r).length>1?r:null;
+    rateSrc=rates?'reference rate':'no rate';
+    $('rateStatus').innerHTML=rates?'Using '+parts.join(' and ')+'. Daily reference rates, not live prices.':'<span class="warn">Could not load reference rates. Enter your own rate below.</span>';
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

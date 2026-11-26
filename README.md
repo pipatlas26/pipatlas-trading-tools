@@ -25,6 +25,15 @@ Open-source indicators, an EA risk template and Pine Script v5 studies from **[P
 
 Full guides, screenshots and the browser calculators these tools pair with: **[pipatlas.com/library](https://pipatlas.com/library)** · Position size calculator: **[pipatlas.com/tools/position-size-calculator](https://pipatlas.com/tools/position-size-calculator)**
 
+## Browser tools (no install)
+
+Two small tools that run in your browser. Each is a single HTML file in this repo, with no tracking and no sign-up.
+
+| Tool | Open it | What it does |
+|---|---|---|
+| **Pip Value & Lot Size Calculator** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/pip-calculator/) · [source](pip-calculator/index.html) | What one pip is worth on 28 forex pairs and gold in 7 account currencies, and the lot size for your risk and stop. Uses daily ECB reference rates (via Frankfurter) or a rate you enter. |
+| **Fed Decision & NFP Countdown** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/countdown/) · [source](countdown/index.html) | Counts down to the next FOMC decision and US jobs report in your own time zone. Dates from the Federal Reserve and BLS schedules. |
+
 ## Install
 
 **MetaTrader 4 / 5**

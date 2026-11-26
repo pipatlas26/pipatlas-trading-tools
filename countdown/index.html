@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Fed Decision &amp; NFP Countdown — in your time zone</title>
+<meta name="description" content="Countdown to the next Fed (FOMC) rate decision and the next US jobs report (NFP), shown in your own time zone. Dates from the Federal Reserve and BLS schedules.">
+<link rel="canonical" href="https://pipatlas26.github.io/pipatlas-trading-tools/countdown/">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14212e;--mut:#5b6b7a;--line:#d9e3df;--acc:#047857;--acc2:#0abf8f;--navy:#0d1b2a;--hot:#b45309;}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1520;--card:#122030;--ink:#e6edf3;--mut:#9fb0c0;--line:#22364a;--acc:#34d399;--acc2:#0abf8f;--navy:#e6edf3;--hot:#f0b35a;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:clamp(24px,4.5vw,32px);line-height:1.15;margin:0 0 6px;color:var(--navy)}
+.lead{color:var(--mut);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--acc)}
+.name{font-size:18px;font-weight:700;margin:4px 0 2px}
+.when{color:var(--mut);font-size:14px}
+.cd{font-size:clamp(26px,6vw,34px);font-weight:800;font-variant-numeric:tabular-nums;margin-top:10px;color:var(--navy)}
+.cd.soon{color:var(--hot)}
+.sub{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+@media (max-width:480px){td.num{white-space:normal}th,td{padding:7px 4px}}
+.note{font-size:13px;color:var(--mut)}
+footer{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Next Fed Decision &amp; NFP Countdown</h1>
+  <p class="lead">The two US releases that move forex and gold the most, counted down in your own time zone (<span id="tz">your time zone</span>).</p>
+
+  <div class="cards">
+    <div class="card"><span class="tag">Fed rate decision</span><div class="name" id="fName">–</div><div class="when" id="fWhen"></div><div class="cd" id="fCd">–</div><div class="sub" id="fSub"></div></div>
+    <div class="card"><span class="tag">US jobs report (NFP)</span><div class="name" id="nName">–</div><div class="when" id="nWhen"></div><div class="cd" id="nCd">–</div><div class="sub" id="nSub"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="tw"><table>
+      <thead><tr><th>Event</th><th>Your time</th><th>UTC</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table></div>
+    <p class="note">Fed: decision day of each FOMC meeting, from the Federal Reserve's meeting calendar (read 26 Nov 2026). The statement is usually released at 2:00 p.m. Eastern Time; the Fed's page does not state the time. 2027 dates are tentative until confirmed at the meeting before each one. NFP: the BLS Employment Situation schedule, 8:30 a.m. Eastern Time. Times shift by an hour when US daylight saving starts (14 Mar 2027) and ends (7 Nov 2027).</p>
+  </div>
+
+  <p class="note">Around both releases spreads widen and price can jump past a stop. Decide your size before the release, not during it. Educational tool, not financial advice.</p>
+
+  <footer>A free tool from <a href="https://pipatlas.com/economic-calendar?utm_source=github&amp;utm_medium=tool&amp;utm_campaign=countdown">PipAtlas — economic calendar, calculators and guides</a>. Open source (MIT).</footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  /* All times UTC. FOMC: decision day, usual 14:00 ET (19:00 UTC in EST, 18:00 UTC in EDT).
+     NFP: 8:30 ET (13:30 UTC in EST, 12:30 UTC in EDT). Sources in the note above. */
+  var EV=[
+    ['fed','FOMC decision (with projections)','2026-12-09T19:00Z'],
+    ['fed','FOMC decision','2027-01-27T19:00Z'],
+    ['fed','FOMC decision','2027-03-17T18:00Z'],
+    ['fed','FOMC decision','2027-04-28T18:00Z'],
+    ['fed','FOMC decision','2027-06-09T18:00Z'],
+    ['fed','FOMC decision','2027-07-28T18:00Z'],
+    ['fed','FOMC decision','2027-09-15T18:00Z'],
+    ['fed','FOMC decision','2027-10-27T18:00Z'],
+    ['fed','FOMC decision','2027-11-17T19:00Z'],
+    ['nfp','NFP: November 2026 data','2026-12-04T13:30Z'],
+    ['nfp','NFP: December 2026 data','2027-01-08T13:30Z'],
+    ['nfp','NFP: January 2027 data','2027-02-05T13:30Z'],
+    ['nfp','NFP: February 2027 data','2027-03-05T13:30Z'],
+    ['nfp','NFP: March 2027 data','2027-04-02T12:30Z'],
+    ['nfp','NFP: April 2027 data','2027-05-07T12:30Z'],
+    ['nfp','NFP: May 2027 data','2027-06-04T12:30Z'],
+    ['nfp','NFP: June 2027 data','2027-07-02T12:30Z'],
+    ['nfp','NFP: July 2027 data','2027-08-06T12:30Z'],
+    ['nfp','NFP: August 2027 data','2027-09-03T12:30Z'],
+    ['nfp','NFP: September 2027 data','2027-10-08T12:30Z'],
+    ['nfp','NFP: October 2027 data','2027-11-05T12:30Z'],
+    ['nfp','NFP: November 2027 data','2027-12-03T13:30Z']
+  ].map(function(e){return {k:e[0],n:e[1],t:new Date(e[2])};}).sort(function(a,b){return a.t-b.t;});
+
+  var $=function(id){return document.getElementById(id);};
+  var tz='your time zone';
+  try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
+  $('tz').textContent=tz;
+  var LOCAL={weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'};
+  function local(d){try{return d.toLocaleString(undefined,LOCAL);}catch(e){return d.toString();}}
+  function utc(d){return d.toISOString().slice(0,16).replace('T',' ');}
+  function cd(ms){
+    if(ms<=0)return 'now';
+    var s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+    var p=function(v){return (v<10?'0':'')+v;};
+    return (d?d+'d ':'')+p(h)+'h '+p(m)+'m '+p(x)+'s';
+  }
+  var LIVE=60*60*1000; /* treat an event as "happening now" for 1 hour after its time */
+  function next(k,now){for(var i=0;i<EV.length;i++){if(EV[i].k===k&&EV[i].t.getTime()+LIVE>now)return EV[i];}return null;}
+
+  function paint(){
+    var now=Date.now();
+    [['fed','f'],['nfp','n']].forEach(function(pair){
+      var e=next(pair[0],now),pre=pair[1];
+      if(!e){$(pre+'Name').textContent='No date listed yet';$(pre+'When').textContent='';$(pre+'Cd').textContent='–';$(pre+'Sub').innerHTML='Check the <a href="https://pipatlas.com/economic-calendar?utm_source=github&amp;utm_medium=tool&amp;utm_campaign=countdown">economic calendar</a>.';return;}
+      var ms=e.t-now;
+      $(pre+'Name').textContent=e.n;
+      $(pre+'When').textContent=local(e.t)+' · '+utc(e.t)+' UTC';
+      $(pre+'Cd').textContent=ms<=0?'happening now':cd(ms);
+      $(pre+'Cd').className='cd'+(ms<24*3600*1000?' soon':'');
+      $(pre+'Sub').textContent=ms<=0?'Released at '+local(e.t)+'. Spreads can stay wide for a while.':(ms<24*3600*1000?'Less than a day to go.':'');
+    });
+  }
+  function list(){
+    var now=Date.now(),rows=EV.filter(function(e){return e.t.getTime()+LIVE>now;}).slice(0,8);
+    $('list').innerHTML=rows.map(function(e){return '<tr><td>'+e.n+'</td><td class="num">'+local(e.t)+'</td><td class="num">'+utc(e.t)+'</td></tr>';}).join('')||'<tr><td colspan="3">No dates listed. Check the economic calendar.</td></tr>';
+  }
+  paint();list();
+  setInterval(paint,1000);setInterval(list,60000);
+})();
+</script>
+</body>
+</html>
