@@ -27,12 +27,14 @@ Full guides, screenshots and the browser calculators these tools pair with: **[p
 
 ## Browser tools (no install)
 
-Two small tools that run in your browser. Each is a single HTML file in this repo, with no tracking and no sign-up.
+Four small tools that run in your browser. Each is a single HTML file in this repo, with no tracking and no sign-up.
 
 | Tool | Open it | What it does |
 |---|---|---|
 | **Pip Value & Lot Size Calculator** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/pip-calculator/) · [source](pip-calculator/index.html) | What one pip is worth on 28 forex pairs and gold in 7 account currencies, and the lot size for your risk and stop. Uses daily ECB reference rates (via Frankfurter) or a rate you enter. |
 | **Fed Decision & NFP Countdown** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/countdown/) · [source](countdown/index.html) | Counts down to the next FOMC decision and US jobs report in your own time zone. Dates from the Federal Reserve and BLS schedules. |
+| **Prop Firm Drawdown & Pass Rate Calculator** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/prop-firm-calculator/) · [source](prop-firm-calculator/index.html) | How much room is left before the daily loss limit and the max drawdown (static or trailing), and the odds of passing a challenge at your risk per trade, from 5,000 seeded simulations. |
+| **Risk of Ruin Simulator** | [Open](https://pipatlas26.github.io/pipatlas-trading-tools/risk-of-ruin/) · [source](risk-of-ruin/index.html) | The chance a strategy hits a drawdown limit, from 10,000 Monte Carlo runs, with sample equity curves and worst-drawdown percentiles. Seeded, so results are repeatable. |
 
 ## Install
 

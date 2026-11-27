@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Firm Drawdown &amp; Pass Rate Calculator — free, no sign-up</title>
+<meta name="description" content="Free prop firm calculator: how much daily loss and drawdown room you have left, and the odds of passing a challenge at your risk per trade. No sign-up, no tracking.">
+<link rel="canonical" href="https://pipatlas26.github.io/pipatlas-trading-tools/prop-firm-calculator/">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14212e;--mut:#5b6b7a;--line:#d9e3df;--acc:#047857;--acc2:#0abf8f;--navy:#0d1b2a;--warn:#9a5b00;}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1520;--card:#122030;--ink:#e6edf3;--mut:#9fb0c0;--line:#22364a;--acc:#34d399;--acc2:#0abf8f;--navy:#e6edf3;--warn:#f0b35a;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:clamp(24px,4.5vw,32px);line-height:1.15;margin:0 0 6px;color:var(--navy)}
+.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.card h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px}
+input:focus,select:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .l{font-size:12px;color:var(--mut)}
+.tile .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.big .v{color:var(--acc)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.warn{color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{width:auto;flex:1;min-width:120px}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600}
+code{font-size:.9em}
+footer{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+footer a,.card a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prop Firm Drawdown &amp; Pass Rate Calculator</h1>
+  <p class="lead">Two questions in one page: how much room is left before you break a rule today, and how often a challenge like yours passes at your risk per trade. Runs in your browser: no sign-up, no tracking, nothing sent anywhere.</p>
+
+  <div class="card">
+    <h2>1. Room left right now</h2>
+    <div class="grid">
+      <div><label for="rStart">Starting balance ($)</label><input id="rStart" type="number" min="1" step="1000" value="100000" inputmode="decimal"></div>
+      <div><label for="rHigh">Highest closed balance so far ($)</label><input id="rHigh" type="number" min="1" step="100" value="104000" inputmode="decimal"></div>
+      <div><label for="rDay">Balance at the start of today ($)</label><input id="rDay" type="number" min="1" step="100" value="103000" inputmode="decimal"></div>
+      <div><label for="rNow">Current equity ($)</label><input id="rNow" type="number" min="0" step="100" value="101500" inputmode="decimal"></div>
+      <div><label for="rDaily">Daily loss limit (% of starting balance)</label><input id="rDaily" type="number" min="0.1" max="50" step="0.5" value="5" inputmode="decimal"></div>
+      <div><label for="rMax">Max drawdown (%)</label><input id="rMax" type="number" min="0.1" max="50" step="0.5" value="10" inputmode="decimal"></div>
+      <div><label for="rType">Max drawdown measured from</label>
+        <select id="rType"><option value="static">Starting balance (static)</option><option value="trailing">Highest balance (trailing)</option></select></div>
+      <div><label for="rRisk">Your risk per trade (%)</label><input id="rRisk" type="number" min="0.05" max="10" step="0.05" value="1" inputmode="decimal"></div>
+    </div>
+    <div class="res">
+      <div class="tile big"><div class="l">Room before the daily limit</div><div class="v" id="oDay">–</div></div>
+      <div class="tile big"><div class="l">Room before max drawdown</div><div class="v" id="oMax">–</div></div>
+      <div class="tile"><div class="l">Full losses left today</div><div class="v" id="oLoss">–</div></div>
+    </div>
+    <p class="note" id="oNote"></p>
+    <details><summary>How this is worked out</summary>
+      <p class="note">Daily floor = balance at the start of today − daily % × starting balance. Static max floor = starting balance × (1 − max %). Trailing max floor = highest closed balance − max % × starting balance, and it never moves down. Room = current equity − the floor. Firms define these rules differently (some use the day's highest equity, or a percentage of the day's balance, and some stop trailing once the floor reaches the starting balance), so read your firm's rule page and adjust the inputs.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>2. Odds of passing the challenge</h2>
+    <div class="grid">
+      <div><label for="pTarget">Profit target (%)</label><input id="pTarget" type="number" min="1" max="50" step="0.5" value="10" inputmode="decimal"></div>
+      <div><label for="pLimit">Time limit (trading days)</label><input id="pLimit" type="number" min="5" max="250" step="1" value="60" inputmode="numeric"></div>
+      <div><label for="pWin">Win rate (%)</label><input id="pWin" type="number" min="1" max="99" step="1" value="42" inputmode="decimal"></div>
+      <div><label for="pRR">Average reward : risk (R)</label><input id="pRR" type="number" min="0.2" max="10" step="0.1" value="1.5" inputmode="decimal"></div>
+      <div><label for="pTpd">Trades per day</label><input id="pTpd" type="number" min="1" max="20" step="1" value="3" inputmode="numeric"></div>
+      <div><label for="pMin">Minimum trading days</label><input id="pMin" type="number" min="0" max="60" step="1" value="0" inputmode="numeric"></div>
+    </div>
+    <p class="note">Uses the daily limit, max drawdown, drawdown type and risk per trade from section 1.</p>
+    <div class="res">
+      <div class="tile big"><div class="l">Passed</div><div class="v" id="sPass">–</div></div>
+      <div class="tile"><div class="l">Broke the daily limit</div><div class="v" id="sDaily">–</div></div>
+      <div class="tile"><div class="l">Broke max drawdown</div><div class="v" id="sMax">–</div></div>
+      <div class="tile"><div class="l">Ran out of time</div><div class="v" id="sTime">–</div></div>
+      <div class="tile"><div class="l">Median days to pass</div><div class="v" id="sDays">–</div></div>
+      <div class="tile"><div class="l">Expectancy per trade</div><div class="v" id="sExp">–</div></div>
+    </div>
+    <p class="note" id="sNote"></p>
+    <details><summary>How the simulation works</summary>
+      <p class="note">5,000 simulated challenges with a fixed random seed, so the same inputs always give the same answer. Risk per trade is a fixed percentage of the starting balance. Each trade wins with your win rate and pays your reward-to-risk, or loses one risk unit. A day ends as a breach if its closed losses reach the daily limit; the challenge fails if equity touches the drawdown floor. It passes once profit reaches the target and the minimum days are met. Real trading adds spreads, slippage and pressure, so treat the pass rate as an upper bound.</p>
+    </details>
+  </div>
+
+  <p class="note warn">Education only, not financial advice. Most prop firm challenges are failed, and a challenge fee is not an investment.</p>
+  <footer>A free tool from <a id="credit" href="https://pipatlas.com/tools/prop-firm-calculator?utm_source=github&amp;utm_medium=tool&amp;utm_campaign=prop-firm-calculator">PipAtlas — free forex calculators and guides</a>. Open source (MIT).</footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function num(id, lo, hi, d){ var v = parseFloat($(id).value); if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); }
+  function money(v){ return (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US'); }
+  function pct(v){ return (Math.round(v * 10) / 10).toFixed(1) + '%'; }
+
+  function room(){
+    var start = num('rStart', 1, 1e9, 100000), high = Math.max(start, num('rHigh', 1, 1e9, start)), day = num('rDay', 1, 1e9, start),
+        now = num('rNow', 0, 1e9, start), daily = num('rDaily', 0.1, 50, 5) / 100, max = num('rMax', 0.1, 50, 10) / 100,
+        risk = num('rRisk', 0.05, 10, 1) / 100, trailing = $('rType').value === 'trailing';
+    var dayFloor = day - daily * start;
+    var maxFloor = trailing ? high - max * start : start * (1 - max);
+    var rd = now - dayFloor, rm = now - maxFloor, riskCash = risk * start;
+    $('oDay').textContent = money(rd);
+    $('oMax').textContent = money(rm);
+    var lossesLeft = Math.floor(Math.max(0, Math.min(rd, rm)) / riskCash + 1e-9);
+    $('oLoss').textContent = String(lossesLeft);
+    var msg = [];
+    if (rd <= 0) msg.push('The daily limit is already reached.');
+    if (rm <= 0) msg.push('The max drawdown floor is already reached.');
+    if (rd > 0 && rm > 0) msg.push('Daily floor ' + money(dayFloor) + ', max floor ' + money(maxFloor) + '. One full loss at ' + (risk * 100).toFixed(2).replace(/\.?0+$/, '') + '% risk costs ' + money(riskCash) + '.');
+    if (rd > 0 && rd < riskCash) msg.push('A single full loss now would break the daily limit.');
+    $('oNote').textContent = msg.join(' ');
+  }
+
+  /* seeded PRNG: same inputs, same answer */
+  function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function simulate(p, rnd){
+    var eq = 0, peak = 0, day = 0, floor = -p.max;
+    while (day < p.limit){
+      day++; var dayPL = 0;
+      for (var t = 0; t < p.tpd; t++){
+        var r = rnd() < p.win ? p.rr * p.risk : -p.risk; eq += r; dayPL += r;
+        if (p.trailing && eq > peak){ peak = eq; floor = Math.max(floor, peak - p.max); }
+        if (eq <= floor + 1e-9) return { res: 'max', days: day };
+        if (dayPL <= -p.daily + 1e-9) return { res: 'daily', days: day };
+        if (eq >= p.target - 1e-9 && day >= p.minDays) return { res: 'pass', days: day };
+      }
+      if (eq >= p.target - 1e-9 && day >= p.minDays) return { res: 'pass', days: day };
+    }
+    return { res: 'time', days: day };
+  }
+  function odds(){
+    var p = { target: num('pTarget', 1, 50, 10), daily: num('rDaily', 0.1, 50, 5), max: num('rMax', 0.1, 50, 10), trailing: $('rType').value === 'trailing',
+      limit: Math.round(num('pLimit', 5, 250, 60)), risk: num('rRisk', 0.05, 10, 1), win: num('pWin', 1, 99, 42) / 100, rr: num('pRR', 0.2, 10, 1.5),
+      tpd: Math.round(num('pTpd', 1, 20, 3)), minDays: Math.round(num('pMin', 0, 60, 0)) };
+    if (p.minDays > p.limit) p.minDays = p.limit;
+    var N = 5000, rnd = mulberry(20261113), c = { pass: 0, daily: 0, max: 0, time: 0 }, days = [];
+    for (var i = 0; i < N; i++){ var s = simulate(p, rnd); c[s.res]++; if (s.res === 'pass') days.push(s.days); }
+    days.sort(function(a, b){ return a - b; });
+    var exp = p.win * p.rr - (1 - p.win);
+    $('sPass').textContent = pct(c.pass / N * 100);
+    $('sDaily').textContent = pct(c.daily / N * 100);
+    $('sMax').textContent = pct(c.max / N * 100);
+    $('sTime').textContent = pct(c.time / N * 100);
+    $('sDays').textContent = days.length ? days[Math.floor(days.length / 2)] + ' days' : '–';
+    $('sExp').textContent = (exp >= 0 ? '+' : '') + exp.toFixed(2) + ' R';
+    var n = [];
+    if (exp <= 0) n.push('Expectancy is zero or negative, so the account drifts down on average; no risk size fixes that.');
+    else if (c.daily + c.max > N * 0.3) n.push('Most failures come from breaking a rule. Try a smaller risk per trade and compare.');
+    else if (c.time > N * 0.3) n.push('Many runs time out. A thin edge needs more time or a slightly larger risk, at the cost of more breaches.');
+    $('sNote').textContent = n.join(' ');
+  }
+  function all(){ room(); odds(); }
+  document.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('change', all); e.addEventListener('input', room); });
+  all();
+})();
+</script>
+</body>
+</html>
