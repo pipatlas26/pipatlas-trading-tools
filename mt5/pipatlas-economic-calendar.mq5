@@ -8,7 +8,7 @@
 //+------------------------------------------------------------------+
 #property copyright "PipAtlas"
 #property link      "https://pipatlas.com"
-#property version   "1.01"
+#property version   "1.02"
 #property indicator_chart_window
 #property indicator_plots   0
 
@@ -155,7 +155,7 @@ void DrawAll()
       ObjectSetInteger(0, tag, OBJPROP_SELECTABLE, false);
    }
 
-   if(!InpPanel) return;
+   if(!InpPanel) { ChartRedraw(); return; }
    int row = 0;
    for(int k = 0; k < ArraySize(evs) && row < InpPanelRows; k++)
    {
@@ -164,7 +164,8 @@ void DrawAll()
       string txt = TimeToString(evs[k].when, TIME_DATE | TIME_MINUTES) + "  " +
                    evs[k].cur + "  " + evs[k].name + "  [" + evs[k].impact + "]";
       ObjectCreate(0, nm, OBJ_LABEL, 0, 0, 0);
-      ObjectSetInteger(0, nm, OBJPROP_CORNER, 1);          // top-right
+      ObjectSetInteger(0, nm, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+      ObjectSetInteger(0, nm, OBJPROP_ANCHOR, ANCHOR_RIGHT_UPPER);
       ObjectSetInteger(0, nm, OBJPROP_XDISTANCE, 8);
       ObjectSetInteger(0, nm, OBJPROP_YDISTANCE, 18 + row * 16);
       ObjectSetInteger(0, nm, OBJPROP_COLOR, ImpactColor(evs[k].impact));
@@ -175,13 +176,15 @@ void DrawAll()
    if(row > 0)
    {
       ObjectCreate(0, Pfx() + "PH", OBJ_LABEL, 0, 0, 0);
-      ObjectSetInteger(0, Pfx() + "PH", OBJPROP_CORNER, 1);
+      ObjectSetInteger(0, Pfx() + "PH", OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+      ObjectSetInteger(0, Pfx() + "PH", OBJPROP_ANCHOR, ANCHOR_RIGHT_UPPER);
       ObjectSetInteger(0, Pfx() + "PH", OBJPROP_XDISTANCE, 8);
       ObjectSetInteger(0, Pfx() + "PH", OBJPROP_YDISTANCE, 4);
-      ObjectSetInteger(0, Pfx() + "PH", OBJPROP_COLOR, clrNavy);
+      ObjectSetInteger(0, Pfx() + "PH", OBJPROP_COLOR, ChartGetInteger(0, CHART_COLOR_FOREGROUND));
       ObjectSetInteger(0, Pfx() + "PH", OBJPROP_FONTSIZE, 8);
-      ObjectSetString(0, Pfx() + "PH", OBJPROP_TEXT, "PipAtlas — next events:");
+      ObjectSetString(0, Pfx() + "PH", OBJPROP_TEXT, "PipAtlas: next events");
    }
+   ChartRedraw();
 }
 
 // ---- alerts -----------------------------------------------------------

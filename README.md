@@ -21,6 +21,9 @@ Open-source indicators, an EA risk template and Pine Script v5 studies from **[P
 | **Bollinger Bands** | ✅ | ✅ | ✅ | Classic 20/2 bands (population deviation — matches the terminal's own). |
 | **Stochastic Oscillator** | ✅ | ✅ | ✅ | %K/%D with 80/20 bands and an optional higher-timeframe trend filter. |
 | **Dual MA Cross** | ✅ | ✅ | ✅ | Two moving averages with cross alerts (`pipatlas-dual-ma-defaults.set` included). |
+| **Average Daily Range (ADR)** | ✅ | ✅ | ✅ | Average daily range in pips over the last finished days, today's range, the share already used, and ADR levels from today's high and low. |
+| **Opening Range Breakout** | ✅ | ✅ | ✅ | Boxes a session's opening range, extends its high and low, and marks the first bar that closes outside it. Judged on closed bars, so it doesn't repaint. |
+| **Pivot Points (Classic)** | ✅ | ✅ | ✅ | Floor pivots P, R1–R3 and S1–S3 from the previous finished day, week or month. |
 | **Strategy templates** | ✅ | ✅ | ✅ | Starting points for MQL4, MQL5, Pine v5 and Python backtrader (`templates/`). |
 
 Full guides, screenshots and the browser calculators these tools pair with: **[pipatlas.com/library](https://pipatlas.com/library)** · Position size calculator: **[pipatlas.com/tools/position-size-calculator](https://pipatlas.com/tools/position-size-calculator)**
