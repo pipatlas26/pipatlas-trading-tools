@@ -17,7 +17,7 @@ Open-source indicators, an EA risk template and Pine Script v5 studies from **[P
 | **ATR Stop** | ✅ | ✅ | ✅ | MT4/MT5: the initial stop width implied by ATR × multiplier. TradingView: chandelier-style ATR trailing levels for longs and shorts. Never places or manages orders. |
 | **RSI Alerts** | ✅ | ✅ | ✅ | Terminal / push alert when RSI closes across your levels, one alert per bar per level. |
 | **Liquidity Sweep** | — | — | ✅ | Marks bars that trade beyond a reference high/low and close back inside. |
-| **Market Structure (BOS / CHoCH)** | — | — | ✅ | Labels swing highs/lows, breaks of structure and changes of character. |
+| **SMC Structure Mapper** | — | — | ✅ | Labels swing highs and lows, and draws a dashed line when price breaks the latest one. |
 | **Bollinger Bands** | ✅ | ✅ | ✅ | Classic 20/2 bands (population deviation — matches the terminal's own). |
 | **Stochastic Oscillator** | ✅ | ✅ | ✅ | %K/%D with 80/20 bands and an optional higher-timeframe trend filter. |
 | **Dual MA Cross** | ✅ | ✅ | ✅ | Two moving averages with cross alerts (`pipatlas-dual-ma-defaults.set` included). |
