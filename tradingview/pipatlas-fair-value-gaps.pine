@@ -22,7 +22,8 @@ var bool[]   gBulls = array.new_bool()
 isBull = low[1] > high[3]
 isBear = high[1] < low[3]
 
-if bar_index > lookback + 5 and (isBull or isBear) and barstate.isconfirmed
+// only the latest `lookback` bars are scanned
+if bar_index >= 3 and last_bar_index - bar_index <= lookback and (isBull or isBear) and barstate.isconfirmed
     top    = isBull ? low[1]  : low[3]
     bottom = isBull ? high[3] : high[1]
     b = box.new(left = bar_index - 3, top = top, right = bar_index + 20, bottom = bottom,

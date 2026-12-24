@@ -1,8 +1,8 @@
 //@version=5
 //  PipAtlas Market Structure — https://pipatlas.com/tools
-//  Labels swing highs/lows and the two events traders name: a break of structure (BOS) in the
-//  direction of the last swing, and a change of character (CHoCH) against it. Both are
-//  descriptions of past price, not forecasts. Education only. MIT licensed.
+//  Labels swing highs and lows, and draws a dashed line when price breaks the latest one. The
+//  data window shows the direction (+1 up, -1 down). It does not label BOS or CHoCH, or draw
+//  order blocks. A description of past price, not a forecast. Education only. MIT licensed.
 indicator("PipAtlas Market Structure", overlay = true, max_lines_count = 200, max_labels_count = 200)
 
 pivotLen  = input.int(5, "Swing pivot length (bars either side)", minval = 2)

@@ -38,8 +38,8 @@ refLow  = useAsia ? asiaLo : rollLo
 active = not useAsia or not inAsia
 
 // a sweep: trade through the level, close back the other side of it (judged on the closed bar)
-sweptHigh = active and not na(refHigh) and high > refHigh and close < refHigh
-sweptLow  = active and not na(refLow)  and low  < refLow  and close > refLow
+sweptHigh = barstate.isconfirmed and active and not na(refHigh) and high > refHigh and close < refHigh
+sweptLow  = barstate.isconfirmed and active and not na(refLow)  and low  < refLow  and close > refLow
 
 plotshape(sweptHigh and showLabels, title = "Swept reference high", style = shape.triangledown,
      location = location.abovebar, color = color.new(color.red, 0), text = "sweep")

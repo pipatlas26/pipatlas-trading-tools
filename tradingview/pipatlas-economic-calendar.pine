@@ -1,7 +1,7 @@
 //@version=5
 //  PipAtlas Economic Calendar Lines — https://pipatlas.com/tools
 //  Draws dotted event lines (with name labels) at the times you enter,
-//  plus a 15-minute pre-event alert condition. Enter event times from
+//  plus a 15-minute pre-event alert condition (checked each time a price arrives). Enter event times from
 //  your own calendar source. Education only, never financial advice.
 indicator("PipAtlas Economic Calendar Lines", overlay=true, max_lines_count=50, max_labels_count=50)
 
@@ -45,5 +45,6 @@ if barstate.islast and not drawn
     drawEvent(i_t5, i_n5, i_g5, hi30, lo30)
     drawEvent(i_t6, i_n6, i_g6, hi30, lo30)
 
-soon(t) => t > 0 and time <= t and t - time <= 15 * 60 * 1000
-alertcondition(soon(i_t1) or soon(i_t2) or soon(i_t3) or soon(i_t4) or soon(i_t5) or soon(i_t6), "PipAtlas: event within 15 min", "High-impact economic event within 15 minutes")
+// measured from the clock, not the candle's open, so it also works on charts slower than 15 minutes
+soon(t) => barstate.isrealtime and t > 0 and timenow <= t and t - timenow <= 15 * 60 * 1000
+alertcondition(soon(i_t1) or soon(i_t2) or soon(i_t3) or soon(i_t4) or soon(i_t5) or soon(i_t6), "PipAtlas: event within 15 min", "An event on your list is within 15 minutes")

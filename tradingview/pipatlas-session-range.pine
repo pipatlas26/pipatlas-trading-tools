@@ -1,8 +1,7 @@
 //@version=5
 //  PipAtlas Session Range — https://pipatlas.com/tools
-//  Draws the Asian, London and New York session ranges as boxes and plots each session's
-//  high/low forward until it is broken, so you can see which range the current price is
-//  working against. Boxes are a reading aid, not a signal. Education only. MIT licensed.
+//  Draws the Asian, London and New York session ranges as boxes, and plots the high and low of
+//  the last completed Asian session until the next one ends. Boxes are a reading aid, not a signal. Education only. MIT licensed.
 indicator("PipAtlas Session Range", overlay = true, max_boxes_count = 60, max_lines_count = 60)
 
 asiaSess   = input.session("2000-0200", "Asian session")

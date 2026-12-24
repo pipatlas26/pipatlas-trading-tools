@@ -19,16 +19,19 @@ if barstate.isfirst
     array.push(eq, e)
     array.push(peak, pk)
     for part in str.split(i_log, ",")
-        float r = str.tonumber(part)
+        float r = str.tonumber(str.replace_all(part, " ", ""))
         if not na(r)
             e := e * (1.0 + r / 100.0)
             pk := math.max(pk, e)
             array.push(eq, e)
             array.push(peak, pk)
 
-var line eqLine = na
-var line ddLine = na
 if barstate.islast and array.size(eq) > 1
+    // clear the last drawing first, so a new live bar never leaves an old copy behind
+    for ln in line.all
+        line.delete(ln)
+    for lb in label.all
+        label.delete(lb)
     int n = array.size(eq)
     int step = int(math.max(1, math.round(n / 30.0)))
     // equity polyline across the last n spaced bars
